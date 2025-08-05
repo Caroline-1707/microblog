@@ -8,7 +8,7 @@ load_dotenv()
 class Config:
     SECRET_KEY = os.getenv("SECRET_KEY", "dev-key")
     SQLALCHEMY_DATABASE_URI = os.getenv(
-        "DATABASE_URL", "postgresql://postgres:postgres@localhost:5432/microblog"
+        "DATABASE_URL", "postgresql://postgres:postgres@db:5432/microblog"
     )
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     MEDIA_FOLDER = os.path.join(os.path.dirname(__file__), "static", "media")
