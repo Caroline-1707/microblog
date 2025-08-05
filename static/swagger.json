@@ -1,0 +1,312 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Microblog API",
+    "version": "1.0.0",
+    "description": "API для корпоративного микроблог-сервиса, похожего на Twitter."
+  },
+  "servers": [
+    {
+      "url": "/api"
+    }
+  ],
+  "paths": {
+    "/tweets": {
+      "get": {
+        "summary": "Получить ленту твитов",
+        "parameters": [
+          {
+            "name": "api-key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Список твитов",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "result": { "type": "boolean" },
+                    "tweets": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Tweet"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Создать новый твит",
+        "parameters": [
+          {
+            "name": "api-key",
+            "in": "header",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "tweet_data": {
+                    "type": "string",
+                    "maxLength": 280
+                  },
+                  "tweet_media_ids": {
+                    "type": "array",
+                    "items": { "type": "integer" }
+                  }
+                },
+                "required": ["tweet_data"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Твит создан",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "result": { "type": "boolean" },
+                    "tweet_id": { "type": "integer" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tweets/{id}": {
+      "delete": {
+        "summary": "Удалить твит",
+        "parameters": [
+          {
+            "name": "api-key",
+            "in": "header",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Твит удалён",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Result" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tweets/{id}/likes": {
+      "post": {
+        "summary": "Поставить лайк твиту",
+        "parameters": [
+          { "name": "api-key", "in": "header", "required": true, "schema": { "type": "string" } },
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": { "200": { "description": "Успешно", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Result" } } } } }
+      },
+      "delete": {
+        "summary": "Убрать лайк с твита",
+        "parameters": [
+          { "name": "api-key", "in": "header", "required": true, "schema": { "type": "string" } },
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": { "200": { "description": "Успешно", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Result" } } } } }
+      }
+    },
+    "/medias": {
+      "post": {
+        "summary": "Загрузить изображение",
+        "parameters": [
+          { "name": "api-key", "in": "header", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                },
+                "required": ["file"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Файл загружен",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "result": { "type": "boolean" },
+                    "media_id": { "type": "integer" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/users/me": {
+      "get": {
+        "summary": "Получить профиль текущего пользователя",
+        "parameters": [
+          { "name": "api-key", "in": "header", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Профиль пользователя",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "result": { "type": "boolean" },
+                    "user": { "$ref": "#/components/schemas/UserFull" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/users/{id}": {
+      "get": {
+        "summary": "Получить профиль пользователя по ID",
+        "parameters": [
+          { "name": "api-key", "in": "header", "required": true, "schema": { "type": "string" } },
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Профиль пользователя",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "result": { "type": "boolean" },
+                    "user": { "$ref": "#/components/schemas/UserFull" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/users/{id}/follow": {
+      "post": {
+        "summary": "Подписаться на пользователя",
+        "parameters": [
+          { "name": "api-key", "in": "header", "required": true, "schema": { "type": "string" } },
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "Подписка создана", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Result" } } } }
+        }
+      },
+      "delete": {
+        "summary": "Отписаться от пользователя",
+        "parameters": [
+          { "name": "api-key", "in": "header", "required": true, "schema": { "type": "string" } },
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "Отписка выполнена", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Result" } } } }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Result": {
+        "type": "object",
+        "properties": {
+          "result": { "type": "boolean" }
+        },
+        "required": ["result"]
+      },
+      "User": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "name": { "type": "string" }
+        },
+        "required": ["id", "name"]
+      },
+      "UserFull": {
+        "allOf": [
+          { "$ref": "#/components/schemas/User" },
+          {
+            "type": "object",
+            "properties": {
+              "followers": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/User" }
+              },
+              "following": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/User" }
+              }
+            }
+          }
+        ]
+      },
+      "Tweet": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "tweet_data": { "type": "string" },
+          "attachments": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "author": { "$ref": "#/components/schemas/User" },
+          "likes": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/User" }
+          }
+        },
+        "required": ["id", "tweet_data"]
+      }
+    }
+  }
+}
