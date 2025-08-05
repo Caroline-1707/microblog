@@ -37,7 +37,7 @@
 
 1. Клонируйте репозиторий:
 ```bash
-git clone https://ваш-репозиторий.git
+git clone https://github.com/Caroline-1707/microblog.git
 cd microblog
 ```
 2. Запустите сервис:
